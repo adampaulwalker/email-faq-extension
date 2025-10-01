@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+</head>
+<body>
+  <h2>Icon Generator - Download these as PNG files</h2>
+  <p>Right-click each icon and "Save image as..." to the icons/ folder</p>
+
+  <div>
+    <h3>icon16.png</h3>
+    <canvas id="icon16" width="16" height="16"></canvas>
+  </div>
+
+  <div>
+    <h3>icon48.png</h3>
+    <canvas id="icon48" width="48" height="48"></canvas>
+  </div>
+
+  <div>
+    <h3>icon128.png</h3>
+    <canvas id="icon128" width="128" height="128"></canvas>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#1a73e8';
+      ctx.fillRect(0, 0, size, size);
+
+      // Email envelope
+      ctx.fillStyle = 'white';
+      const padding = size * 0.2;
+      const envWidth = size - (padding * 2);
+      const envHeight = envWidth * 0.65;
+      const envX = padding;
+      const envY = (size - envHeight) / 2;
+
+      // Envelope body
+      ctx.fillRect(envX, envY, envWidth, envHeight);
+
+      // Envelope flap
+      ctx.fillStyle = '#e8f0fe';
+      ctx.beginPath();
+      ctx.moveTo(envX, envY);
+      ctx.lineTo(size / 2, envY + envHeight * 0.5);
+      ctx.lineTo(size - padding, envY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Question mark
+      ctx.fillStyle = '#1a73e8';
+      ctx.font = `bold ${size * 0.4}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', size / 2, size / 2 + size * 0.05);
+    }
+
+    drawIcon(document.getElementById('icon16'), 16);
+    drawIcon(document.getElementById('icon48'), 48);
+    drawIcon(document.getElementById('icon128'), 128);
+
+    // Convert canvases to downloadable images
+    ['icon16', 'icon48', 'icon128'].forEach(id => {
+      const canvas = document.getElementById(id);
+      canvas.style.border = '1px solid #ccc';
+      canvas.style.margin = '10px';
+      canvas.style.cursor = 'pointer';
+
+      canvas.addEventListener('click', function() {
+        const link = document.createElement('a');
+        link.download = id + '.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    });
+
+    console.log('Click on any icon to download it!');
+  </script>
+</body>
+</html>

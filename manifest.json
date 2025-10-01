@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "FAQ Email Extension",
+  "version": "1.0.0",
+  "description": "Learn FAQs from your emails and auto-draft replies for your pachysandra nursery business",
+  "permissions": [
+    "storage",
+    "identity",
+    "https://www.googleapis.com/*"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*"
+  ],
+  "background": {
+    "service_worker": "src/js/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["src/js/content.js"],
+      "css": ["src/css/content.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "src/html/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "options_page": "src/html/options.html",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "oauth2": {
+    "client_id": "910073406001-2p9q8c9crqfjfgp2e1ud72juanoej2u8.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.readonly",
+      "https://www.googleapis.com/auth/gmail.compose"
+    ]
+  }
+}
