@@ -79,10 +79,18 @@ function showStatus(message, type = 'info') {
   }, 5000);
 }
 
-// Learn from sent emails
+// Learn from sent emails with loading state
 async function learnFromEmails() {
   console.log('learnFromEmails called');
-  showStatus('Analyzing your sent emails...', 'info');
+  
+  // Show loading state
+  const learnBtn = document.getElementById('learnBtn');
+  const originalText = learnBtn.textContent;
+  learnBtn.textContent = 'Analyzing emails...';
+  learnBtn.disabled = true;
+  learnBtn.style.opacity = '0.6';
+  
+  showStatus('Analyzing your sent emails... This may take a moment.', 'info');
 
   try {
     // Send message to background script to fetch and analyze emails
@@ -106,7 +114,21 @@ async function learnFromEmails() {
     }
   } catch (error) {
     console.error('Error learning from emails:', error);
-    showStatus('Error: ' + error.message, 'error');
+    
+    // Provide more specific error messages
+    let errorMessage = 'Error: ' + error.message;
+    if (error.message.includes('Extension context invalidated')) {
+      errorMessage = 'Extension was reloaded. Please refresh the page and try again.';
+    } else if (error.message.includes('Could not establish connection')) {
+      errorMessage = 'Connection failed. Please check if the extension is enabled and try again.';
+    }
+    
+    showStatus(errorMessage, 'error');
+  } finally {
+    // Restore button state
+    learnBtn.textContent = originalText;
+    learnBtn.disabled = false;
+    learnBtn.style.opacity = '1';
   }
 }
 
@@ -130,7 +152,7 @@ function hideAddForm() {
   document.getElementById('newAnswer').value = '';
 }
 
-// Save new FAQ
+// Save new FAQ with loading state
 async function saveNewFAQ() {
   const question = document.getElementById('newQuestion').value.trim();
   const answer = document.getElementById('newAnswer').value.trim();
@@ -140,22 +162,44 @@ async function saveNewFAQ() {
     return;
   }
 
-  faqs.push({ question, answer, source: 'manual' });
-  await saveFAQs();
-  renderFAQs();
-  updateStats();
-  hideAddForm();
-  showStatus('FAQ added successfully!', 'success');
-}
+  // Show loading state
+  const saveBtn = document.getElementById('saveFaqBtn');
+  const originalText = saveBtn.textContent;
+  saveBtn.textContent = 'Saving...';
+  saveBtn.disabled = true;
+  saveBtn.style.opacity = '0.6';
 
-// Delete FAQ
-async function deleteFAQ(index) {
-  if (confirm('Are you sure you want to delete this FAQ?')) {
-    faqs.splice(index, 1);
+  try {
+    faqs.push({ question, answer, source: 'manual' });
     await saveFAQs();
     renderFAQs();
     updateStats();
-    showStatus('FAQ deleted', 'info');
+    hideAddForm();
+    showStatus('FAQ added successfully!', 'success');
+  } catch (error) {
+    console.error('Error saving FAQ:', error);
+    showStatus('Error saving FAQ. Please try again.', 'error');
+  } finally {
+    // Restore button state
+    saveBtn.textContent = originalText;
+    saveBtn.disabled = false;
+    saveBtn.style.opacity = '1';
+  }
+}
+
+// Delete FAQ with loading state
+async function deleteFAQ(index) {
+  if (confirm('Are you sure you want to delete this FAQ?')) {
+    try {
+      faqs.splice(index, 1);
+      await saveFAQs();
+      renderFAQs();
+      updateStats();
+      showStatus('FAQ deleted', 'info');
+    } catch (error) {
+      console.error('Error deleting FAQ:', error);
+      showStatus('Error deleting FAQ. Please try again.', 'error');
+    }
   }
 }
 

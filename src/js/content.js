@@ -78,7 +78,7 @@ function addDraftButton(composeWindow) {
   toolbar.appendChild(button);
 }
 
-// Handle draft generation
+// Handle draft generation with enhanced error handling
 async function handleGenerateDraft(composeWindow) {
   try {
     // Find the email body being replied to
@@ -92,22 +92,39 @@ async function handleGenerateDraft(composeWindow) {
     // Show loading state
     showNotification('Generating draft based on your FAQs...', 'info');
 
-    // Send message to background script
-    const response = await chrome.runtime.sendMessage({
-      action: 'generateDraft',
-      emailText: emailBody
-    });
+    // Send message to background script with timeout
+    const response = await Promise.race([
+      chrome.runtime.sendMessage({
+        action: 'generateDraft',
+        emailText: emailBody
+      }),
+      new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Request timed out')), 10000)
+      )
+    ]);
 
-    if (response.success) {
+    if (response && response.success) {
       // Insert draft into compose area
       insertDraftIntoCompose(composeWindow, response.draft);
       showNotification('Draft generated successfully!', 'success');
     } else {
-      showNotification(response.error || 'Failed to generate draft', 'error');
+      const errorMsg = response?.error || 'Failed to generate draft';
+      showNotification(errorMsg, 'error');
     }
   } catch (error) {
     console.error('Error generating draft:', error);
-    showNotification('Error: ' + error.message, 'error');
+    
+    // Provide more specific error messages
+    let errorMessage = 'Error: ' + error.message;
+    if (error.message.includes('timed out')) {
+      errorMessage = 'Request timed out. Please try again.';
+    } else if (error.message.includes('Extension context invalidated')) {
+      errorMessage = 'Extension was reloaded. Please refresh the page and try again.';
+    } else if (error.message.includes('Could not establish connection')) {
+      errorMessage = 'Connection failed. Please check if the extension is enabled.';
+    }
+    
+    showNotification(errorMessage, 'error');
   }
 }
 
